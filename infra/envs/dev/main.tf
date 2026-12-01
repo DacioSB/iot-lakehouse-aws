@@ -14,7 +14,7 @@ module "bucket" {
 
   bucket_name     = "${local.prefix}-${each.key}-${local.account_id}"
   force_destroy   = var.force_destroy
-  expiration_days = each.key == "quarantine" ? 30 : null
+  expiration_days = each.key == "quarantine" ? 14 : null
 }
 
 resource "aws_glue_catalog_database" "layer" {
