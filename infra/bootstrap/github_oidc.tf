@@ -3,15 +3,27 @@ variable "github_repo" {
   description = "GitHub repository in owner/name form"
 }
 
+variable "github_owner_id" {
+  type        = string
+  description = "GitHub repository owner's immutable ID"
+}
+
+variable "github_repository_id" {
+  type        = string
+  description = "GitHub repository's immutable ID"
+}
+
 variable "github_main_branch" {
   type    = string
   default = "main"
 }
 
 locals {
-  dev_prefix    = "${var.project}-dev"
-  glue_db_names = "${replace(var.project, "-", "_")}_dev_*"
-  glue_arn_base = "arn:aws:glue:${var.region}:${data.aws_caller_identity.current.account_id}"
+  github_repo_parts = split("/", var.github_repo)
+  github_oidc_repo  = "${local.github_repo_parts[0]}@${var.github_owner_id}/${local.github_repo_parts[1]}@${var.github_repository_id}"
+  dev_prefix        = "${var.project}-dev"
+  glue_db_names     = "${replace(var.project, "-", "_")}_dev_*"
+  glue_arn_base     = "arn:aws:glue:${var.region}:${data.aws_caller_identity.current.account_id}"
 }
 
 resource "aws_iam_openid_connect_provider" "github" {
@@ -37,7 +49,7 @@ data "aws_iam_policy_document" "plan_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:pull_request"]
+      values   = ["repo:${local.github_oidc_repo}:pull_request"]
     }
   }
 }
@@ -58,7 +70,7 @@ data "aws_iam_policy_document" "apply_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/heads/${var.github_main_branch}"]
+      values   = ["repo:${local.github_oidc_repo}:ref:refs/heads/${var.github_main_branch}"]
     }
   }
 }
