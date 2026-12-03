@@ -26,10 +26,6 @@ jobs:
         with:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
-      - uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: arn:aws:iam::550172992026:role/iot-lakehouse-gh-plan
-          aws-region: ${{ env.AWS_REGION }}
       - name: Inspect OIDC claims
         shell: bash
         run: |
@@ -72,6 +68,10 @@ jobs:
           ]:
               print(f"{key}: {claims.get(key)}")
           PY
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::550172992026:role/iot-lakehouse-gh-plan
+          aws-region: ${{ env.AWS_REGION }}
       - run: terraform init -input=false
       - run: terraform plan -input=false -no-color -out=tfplan
       - name: Publish plan to job summary
