@@ -15,7 +15,7 @@ variable "github_repository_id" {
 
 variable "github_main_branch" {
   type    = string
-  default = "main"
+  default = "master"
 }
 
 locals {
